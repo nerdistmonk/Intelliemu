@@ -19,7 +19,7 @@ The Intellivoice code has been contributed by Joe Zbiciak (author of jzintv), an
 
 jzutils is a fork of Joe Zbiciak's AS1600/jzintv's development tools.
 
-**SDL3 GNU/Linux Port**: Created by R.Shaklfrd and Claude Haiku.
+**SDL3 GNU/Linux Port**: Created by R.Shaklfrd (nerdistmonk) and Claude Haiku.
 
 <div style="margin: 18px 0;"><img width="1056" height="708" alt="Intelliemu running Astrosmash" src="screenshots/astrosmash.png" style="border:2px solid #FFD700; border-radius:6px;" /></div>
 
