@@ -204,7 +204,7 @@ int main(int argc, char *argv[])
         output_prefix[MAX_PREFIX - 1] = 0;
         ext = strchr(output_prefix, '.');   /* strip ALL extensions */
 
-        if (*ext)
+        if (ext)
             *ext = '\0';
         else
             fprintf(stderr,

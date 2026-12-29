@@ -434,7 +434,10 @@ static void icb_apply_cfg(bc_cfgfile_t *bc, icartrom_t *icart, int loud)
         /* ---------------------------------------------------------------- */
         /*  Add the segment to the icartrom.                                */
         /* ---------------------------------------------------------------- */
-        icartrom_addseg(icart, span->data, span->s_addr, slen, ic_flags, 0);
+        if (icartrom_addseg(icart, span->data, span->s_addr, slen,
+                            ic_flags, 0))
+            fprintf(stderr, "IGNORING span outside the address space at ofs "
+                    "%.4X, len %.4X\n", span->s_fofs, slen);
     }
 }
 

@@ -54,6 +54,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
     #include "winutils.h"
 #endif
 
+#ifndef MAX_EXPANDED_LINE
+    #define MAX_EXPANDED_LINE (1 << 14)
+#endif
+
 #ifndef MAX_LINE
     #define MAX_LINE (1 << 24)
 #endif

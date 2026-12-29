@@ -49,6 +49,17 @@ Seen at runtime, not fixed (GUI test with a broken PipeWire setup: no working se
 
 - Opening a ROM blocks in `SDL_OpenAudioDevice` (`audio_open`, under `open_rom`), so the window stays blank and ignores `SIGTERM`; only `kill -9` ends it. Not expected on a healthy desktop.
 
+`jzutils` bugs confirmed under ASan/UBSan and fixed (none of this code is in the emulator):
+
+- `split_rom` crashed on a filename with no `.`.
+- A damaged `.rom` was read past its end.
+- `.cfg` handling: an address that wrapped the range check wrote outside the image (now skipped with a message); spans past the end of the file caused use-after-scope, a null crash (writable span listed first) or an assert (writable span listed later).
+- `as1600`: integer overflows, a negative shift, and a `MACRO` without a name. `as1600.tab.c` was edited by hand; its `.y` source is not in the repo.
+
+- `as1600`: a self-calling macro that grew its line effectively never finished (the 400,000 loop limit in `strfifo.h` is reached far too slowly). Expanded lines are now limited to 16 KiB (`MAX_EXPANDED_LINE`); errors in 2.6 s, about 49 s under sanitizers.
+
+Still open: the remaining `-fanalyzer` reports are not reproduced. 1500 mutations per case found no crashes; `jzfuzz` still reports slow `as1600` cases under sanitizers (10 s cutoff), of which one was checked (2.6 s in release). The remaining `-fanalyzer` reports are not reproduced.
+
 Still unconfirmed:
 
 - PSG countdown `CountE` can overflow after hours of play if a game never starts an envelope.

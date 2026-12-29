@@ -211,7 +211,9 @@ int Parser::ParseLine(string &sLine)
     // If we found any tokens, see if any of them are meaningful.
     if (lineToks.GetNumTokens() > 0)
     {
-        if (stricmp_(lineToks[0], "MACRO") == 0) // macro definition
+        // A MACRO with no name is passed through for the assembler to reject
+        if (lineToks.GetNumTokens() > 1 &&
+            stricmp_(lineToks[0], "MACRO") == 0) // macro definition
         {
             macro *m = new macro;
             bool redef_err = false;
@@ -515,6 +517,17 @@ int Parser::FindMacros(string &sLine, string &sOut)
                 }
 
                 sCurStr.replace(iPos, sMacro.length(), sExpanded);
+
+                // A self-calling macro can grow one line long before the loop
+                // limit is reached, getting slower each time
+                if (std::min(sCurStr.find('\n'), sCurStr.length()) >
+                    MAX_EXPANDED_LINE)
+                {
+                    PutStringAsCmt(sOrig, true, IgnoreNone);
+                    ThrowError("Maximum expanded line length of %d exceeded "
+                               "during expansion of '%s'",
+                               MAX_EXPANDED_LINE, pMac->sName.c_str());
+                }
 
                 if (sCurStr.length() >= MAX_LINE - 1)
                 {

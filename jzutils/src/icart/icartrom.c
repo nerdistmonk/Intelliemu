@@ -81,7 +81,7 @@ int icartrom_addseg
     /*  Sanity checks:                                                      */
     /* -------------------------------------------------------------------- */
     if (!rom)                   return -1;  /* Valid ROM pointer?           */
-    if (addr + len > 0x10000)   return -1;  /* addr + len doesn't wrap?     */
+    if (addr > 0x10000 || len > 0x10000 - addr) return -1;  /* In range?    */
 
     /* -------------------------------------------------------------------- */
     /*  Next, if any actual data was provided, memcpy() it into the ICart   */
@@ -456,13 +456,13 @@ int icartrom_decode
     /* -------------------------------------------------------------------- */
     /*  Unpack the attributes into our bitmaps.                             */
     /* -------------------------------------------------------------------- */
+    if (ofs + 48 > img_len) return IC_SHORT_FILE;  /* Both tables present? */
+
     for (int i = 0; i < 32; i++)
     {
         /* ---------------------------------------------------------------- */
         /*  Get our attribute and fine-address bits from the right nibbles. */
         /* ---------------------------------------------------------------- */
-        if (ofs + (i >> 1) >= img_len) return IC_SHORT_FILE;
-
         const int attr = 0xF & (rom_img[ofs + (i >> 1)] >> ((i & 1) * 4));
         const int lohi = rom_img[ofs + 16 + ((i >> 1) | ((i & 1) << 4))];
         const int lo   = (lohi >> 4) & 0x7;

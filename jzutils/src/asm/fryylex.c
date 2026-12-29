@@ -1148,12 +1148,13 @@ again:
                     break;
 
                 case 10: /* accumulate 0-9 constant */
-                    consaccum = (consaccum * consbase)
+                    /* unsigned: oversized constants wrap */
+                    consaccum = (uint64_t)consaccum * consbase
                         + (nextchar - '0');
                     break;
 
                 case 11: /* accumulate A-F constant  */
-                    consaccum = (consaccum * consbase)
+                    consaccum = (uint64_t)consaccum * consbase
                         + (nextchar - 'A' + 10);
                     break;
 

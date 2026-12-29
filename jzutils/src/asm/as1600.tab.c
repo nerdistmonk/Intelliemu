@@ -709,7 +709,7 @@ LOCAL void chardef(char *sourcestr,
         fraerror("no CHARSET statement active");
 }
 
-LOCAL int chkover(int value, int bias)
+LOCAL unsigned int chkover(int value, int bias)
 {
     if (value > 0xFFFF + bias || value < 0)
         fraerror("Address overflow");
@@ -3961,7 +3961,7 @@ yyreduce:
                     if (romw < 8 || romw > 16)
                         fraerror("ROMWIDTH out of range");
 
-                    romm = 0xFFFFU >> (16 - romw);
+                    romm = 0xFFFFU >> ((16 - romw) & 31);
                 }
                 else
                 {
@@ -3991,7 +3991,7 @@ yyreduce:
                     if (romw < 8 || romw > 16)
                         fraerror("ROMWIDTH out of range");
 
-                    romm = 0xFFFFU >> (16 - romw);
+                    romm = 0xFFFFU >> ((16 - romw) & 31);
                 }
                 else
                     fraerror("noncomputable expression for ROMWIDTH");

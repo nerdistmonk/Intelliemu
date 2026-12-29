@@ -62,7 +62,7 @@ Token &Token::operator =(string &sBuff)
 
 const char *Token::operator[](size_t i)
 {
-    return i > m_tokVector.size() ? nullptr : m_tokVector[i].c_str();
+    return i >= m_tokVector.size() ? nullptr : m_tokVector[i].c_str();
 }
 
 void Token::Tokenize()

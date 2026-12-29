@@ -364,6 +364,7 @@ LOCAL int bc_read_helper(char *f_name, uint16_t *buf, int width)
 int bc_read_data(bc_cfgfile_t *bc)
 {
     bc_memspan_t *span, *prev;
+    bc_memspan_t dummy;
     uint16_t *pbuf, *lbuf, *buf = NULL;
     size_t plen, llen, len = 0;
     int slen, i;
@@ -414,7 +415,8 @@ int bc_read_data(bc_cfgfile_t *bc)
     for (prev = NULL, span = bc->span; span;
          prev = span, span = (bc_memspan_t *)(span->l.next))
     {
-        bc_memspan_t dummy;
+        /* dummy stands in for the list head, so bc->span must change too */
+        const int at_head = !prev || prev == &dummy;
 
         /* ---------------------------------------------------------------- */
         /*  Skip spans that already have data attached -- assume they are   */
@@ -470,7 +472,7 @@ int bc_read_data(bc_cfgfile_t *bc)
         {
             ll_t *dead = (ll_t *)span;
 
-            if (!prev)
+            if (at_head)
             {
                 bc->span     = (bc_memspan_t *)span->l.next;
                 dummy.l.next = span->l.next;
@@ -509,14 +511,17 @@ int bc_read_data(bc_cfgfile_t *bc)
         {
             bc_memspan_t *part = CALLOC(bc_memspan_t, 1);
             *part = *span;
-            part->flags &= BC_SPAN_PL;
+            part->flags &= ~BC_SPAN_PL;
             part->s_fofs = 0;
             part->e_fofs = 0;
             part->s_addr = span->s_addr + len - span->s_fofs;
             span->e_fofs = len - 1;
             span->e_addr = span->s_addr + span->e_fofs - span->s_fofs;
             part->l.next = (ll_t *)span;
-            prev->l.next = (ll_t *)part;
+            if (at_head)
+                bc->span = part;
+            else
+                prev->l.next = (ll_t *)part;
         }
 
         /* ---------------------------------------------------------------- */
