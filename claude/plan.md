@@ -22,4 +22,5 @@
 - Projects must build free of warnings using (-Wall -Wextra -Wshadow -Wduplicated-cond -Wduplicated-branches -Wlogical-op -fanalyzer, ASan/UBSan and undefined behavior checks/fuzzing), this includes vendored code.
 - Extra warning checks are handled on a case by case basis due to noise (-Wformat=2 -Wnull-dereference -Wold-style-cast -Wuseless-cast -Wconversion, memory leak checks)
 - Projects should be built with -00 at first and then ultimately -02 since it reveals more warnings, we also release using -02.
-- Any external dependencies a project needs should always be the latest release versions, inform the user if the project has become outdated so appropriate fixes can be made.
+- Projects should be built using the latest versions of it's dependencies, inform the user if the project has become outdated so appropriate fixes can be made.
+- Care should be taken to not overload the sandbox, large amounts of bulk commands can crash the sandbox.
