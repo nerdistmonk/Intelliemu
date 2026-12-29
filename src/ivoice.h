@@ -9,6 +9,8 @@
 #ifndef IVOICE_H_
 #define IVOICE_H_
 
+#include <stdbool.h>
+
 #define SCBUF_SIZE   (4096)             /* Must be power of 2               */
 #define SCBUF_MASK   (SCBUF_SIZE - 1)
 
@@ -72,6 +74,7 @@ struct ivoiceSerialized {
 };
 
 void ivoiceSerialize(struct ivoiceSerialized *);
+bool ivoiceStateValid(const struct ivoiceSerialized *);
 void ivoiceUnserialize(const struct ivoiceSerialized *);
 
 uint32_t ivoice_tk(uint32_t);

@@ -70,6 +70,22 @@ void PSGSerialize(struct PSGserialized *all)
     memcpy(all->chip, psg, sizeof(psg));
 }
 
+bool PSGStateValid(const struct PSGserialized *all)
+{
+    int i;
+
+    for (i = 0; i < 2; i++)
+    {
+        const struct PSGchip *p = &all->chip[i];
+
+        if (p->base != psg[i].base || p->OutE < 0 || p->OutE > 15 || p->StepE < -1 || p->StepE > 1)
+            return false;
+    }
+    return all->PSGBufferSize == PSGBufferSize
+        && all->PSGBufferPos >= 0 && all->PSGBufferPos < 7467
+        && all->Ticks >= 0 && all->Ticks < 4;
+}
+
 void PSGUnserialize(const struct PSGserialized *all)
 {
     PSGBufferSize = all->PSGBufferSize;

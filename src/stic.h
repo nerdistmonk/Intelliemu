@@ -1,5 +1,7 @@
 #ifndef STIC_H
 #define STIC_H
+
+#include <stdbool.h>
 /*
 	This file is part of FreeIntv.
 
@@ -57,6 +59,7 @@ struct STICserialized {
 };
 
 void STICSerialize(struct STICserialized *);
+bool STICStateValid(const struct STICserialized *);
 void STICUnserialize(const struct STICserialized *);
 
 void STICDrawFrame(int);

@@ -150,7 +150,8 @@ static bool add_span(unsigned s, unsigned e, unsigned a, bool paged, unsigned pa
         return false;
 
     unsigned len = e - s + 1;
-    if (a + len > 0x10000 || (paged && page > 0xF))
+    /* a comes from the cfg, so avoid a + len, which can wrap */
+    if (a >= 0x10000 || len > 0x10000 - a || (paged && page > 0xF))
         return false;
 
     spans[nspans].start = s;
@@ -183,7 +184,7 @@ static bool add_preload(unsigned s, unsigned e, unsigned a)
         return false;
 
     unsigned len = e - s + 1;
-    if (a + len > 0x10000)
+    if (a >= 0x10000 || len > 0x10000 - a)
         return false;
 
     for (unsigned i = 0; i < len; i++)

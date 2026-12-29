@@ -1588,7 +1588,10 @@ bool retro_unserialize(const void *data, size_t size)
 	const struct serialized *all;
 
 	all = (const struct serialized *) data;
-	if (all->version != SERIALIZED_VERSION)
+	if (size < sizeof(*all) || all->version != SERIALIZED_VERSION)
+		return false;
+	/* Check everything first, so a rejected state leaves the running game untouched */
+	if (!STICStateValid(&all->STIC) || !PSGStateValid(&all->PSG) || !ivoiceStateValid(&all->ivoice))
 		return false;
 	CP1610Unserialize(&all->CP1610);
 	STICUnserialize(&all->STIC);

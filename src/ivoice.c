@@ -78,6 +78,28 @@ void ivoiceSerialize(struct ivoiceSerialized *data)
     memcpy(data->ivoiceBuffer, ivoiceBuffer, sizeof(ivoiceBuffer));
 }
 
+/* A state file is untrusted: reject values that would index out of bounds or stall the chip. */
+bool ivoiceStateValid(const struct ivoiceSerialized *data)
+{
+    const ivoice_t *iv = &data->main;
+    const int rom_bits = 16 << 15; /* 16 pages of 4K bytes, addressed in bits */
+    int64_t lead = (int64_t)(iv->sound_current - iv->now * 4);
+
+    return data->ivoiceBufferSize == ivoiceBufferSize
+        && iv->cur_len >= 0 && iv->cur_len < ivoiceBufferSize
+        && iv->rate == intellivoice.rate && iv->wind == intellivoice.wind
+        && iv->wind_ptr >= 0 && iv->wind_ptr < iv->wind
+        && iv->time_scale == intellivoice.time_scale
+        && iv->skipping == intellivoice.skipping
+        && iv->sample_frc >= 0 && iv->sample_frc < (1 << 26)
+        && lead > -(1 << 26) && lead < (1 << 26)
+        && iv->sc_head - iv->sc_tail <= SCBUF_SIZE
+        && iv->pc >= 0 && iv->pc < rom_bits - 8
+        && iv->stack >= 0 && iv->stack < rom_bits
+        && iv->page < (uint32_t)rom_bits
+        && iv->fifo_bitp < 10;
+}
+
 void ivoiceUnserialize(const struct ivoiceSerialized *data)
 {
     // Copies everything except the pointers

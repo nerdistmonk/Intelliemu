@@ -1,5 +1,7 @@
 #ifndef PSG_H
 #define PSG_H
+
+#include <stdbool.h>
 /*
 	This file is part of FreeIntv.
 
@@ -66,6 +68,7 @@ struct PSGserialized {
 };
 
 void PSGSerialize(struct PSGserialized *);
+bool PSGStateValid(const struct PSGserialized *);
 void PSGUnserialize(const struct PSGserialized *);
 
 void PSGInit(void); 

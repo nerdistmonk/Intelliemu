@@ -2,18 +2,50 @@
 
 ## Project Description
 
+Intelliemu is a standalone Mattel Intellivision emulator for GNU/Linux (SDL3), based on FreeIntv. Current goal: bring it up to current standards without changing how games behave.
+
 ## How it fits together
+
+- `src/`: the emulator core, built as `intelliemu.so` with the libretro interface (the project started as a libretro core).
+- `standalone/`: the SDL3 program. It loads the core at runtime; SDL keyboard/gamepad input reaches the core through libretro callbacks and button IDs. Keep this interface.
+- `jzutils/`: fork of the AS1600/jzintv development tools.
+- `tests/`: headless replay of games, used to prove behavior is unchanged.
 
 ## Resume here
 
-- No task is in progress. Ask the user which item to take next.
+- Step 1 (safety net) and step 2 (real bugs) are done. Step 3 (warnings) is next.
 - Ready to use binaries of GCC 16 Lite, GDB and Retro68 are available on the MonkDevKit repo, only pull down what you need for a given project.
 
 ## Milestones
 
+1. Safety net: replay every game headless with scripted input and record picture and sound fingerprints. Later changes must match.
+2. Real bugs: ASan/UBSan across the game library, then fuzz ROM, cfg, settings and save-state loading.
+3. Warnings: update `stb_image.h` (2.30 to 2.34 upstream), then fix the rest, reproducing suspected bugs first.
+4. Build: consistent `-O0`/`-O2` and the full warning set in CMake.
+5. Later, ask first: remove libretro extras the standalone never uses (Android touchscreen code, possibly RetroArch option tables).
+
 ## Testing
 
+- Game library is supplied by the user and is never committed.
+- Replay: configure with `-DINTELLIEMU_TESTS=ON`, then `tests/replay.sh <build-dir> <bios-dir> <out-file> <rom-dir>...`. Run before and after a change and `diff` the two files. The BIOS folder needs `exec.bin`, `grom.bin`, `ecs.bin`.
+- Baseline at commit 2ea1565: 236 cartridges, no crashes, identical results on repeat and between `-O0` and `-O2`. Only `bankworld.rom` shows a frozen picture (expected: it needs `bin/cfg`).
+- Set `REPLAY_STATE=1` to also save and reload the state every 7 frames; compare it only with another `REPLAY_STATE=1` run.
+- Replay does not cover the SDL program itself (menus, remapping, window handling) or the ECS keyboard.
+- Warning baseline before any changes (GCC 16.2.0): 105 at `-O0`, 134 at `-O2` (100 are in `stb_image.h`), 128 with `-fanalyzer`.
+
 ## Open Items (Bugs/Decisions go here)
+
+Step 2 results: 236 cartridges clean under ASan/UBSan. Fuzzing and code review found three bugs, all fixed with no change to replay output:
+
+- `bankswitch.c`: a huge `.cfg` `[mapping]`/`[preload]` target wrapped the range check and crashed. Now the load fails.
+- `cart.c` (`readWord`): read one entry past a full 128 KiB image. Now there is a spare zero entry.
+- Save states: fields used as positions or lengths are now checked; a bad file is rejected before anything is restored (`*StateValid` in `stic.c`, `psg.c`, `ivoice.c`). A new field of that kind needs a check too.
+
+Still unconfirmed:
+
+- `-fanalyzer` findings in `libretro_core_options.h`, `file_stream.c`, `vfs_implementation.c`.
+- Save states do not hold the bankswitch loader's page/bank registers, so loading one may break bankswitched games.
+- PSG countdown `CountE` can overflow after hours of play if a game never starts an envelope.
 
 ## How to work on it
 

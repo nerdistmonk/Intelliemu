@@ -140,6 +140,16 @@ void STICSerialize(struct STICserialized *all)
     memcpy(all->frame, frame, sizeof(frame));
 }
 
+bool STICStateValid(const struct STICserialized *all)
+{
+    return all->stic_phase >= 0 && all->stic_phase <= 15
+        && all->delayH >= 0 && all->delayH <= 30
+        && all->delayV >= 0 && all->delayV <= 15
+        && (all->extendTop == 0 || all->extendTop == 1)
+        && (all->extendLeft == 0 || all->extendLeft == 1)
+        && all->CSP >= 0x28 && all->CSP <= 0x2B;
+}
+
 void STICUnserialize(const struct STICserialized *all)
 {
     STICMode = all->STICMode;

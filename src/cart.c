@@ -41,7 +41,8 @@ void load7(void);
 void load8(void);
 void load9(void);
 
-int data[0x20000]; // rom data loaded from file
+/* One spare entry: readWord reads pos+1 when pos is the last byte of a full image */
+int data[0x20000 + 1]; // rom data loaded from file
 
 int size = 0; // size of file read
 
