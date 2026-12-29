@@ -21,9 +21,3 @@
 - It is critical to avoid running out of disk space because the entire sandbox will crash if the disk becomes full, bulk screenshotting can also crash the sandbox.
 - Do not use decimal units for file sizes, use binary sizes (1MB = 1024KB).
 - Look at commit history for an earlier commit that did the same thing to copy it's pattern when doing repeat tasks.
-
-# For Classic Mac Projects only
-
-- Classic 68k mac projects built with Retro68 are to be built with FPU support by using (-m68020 -m68881) on both the compiler and linker.
-- Never kill the mac emulator because it will corrupt the disk image, shutdown inside of MacOS properly.
-- The Basilisk68k emulator's CPU speed governor is completely accurate to the real machines and is byte for byte accurate on the CPU/FPU level because projects are intended to run on real mac hardware as well as the emulator itself.
