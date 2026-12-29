@@ -145,7 +145,7 @@ const char *collect_addseg
 {
     uint16_t addr_lo, addr_hi;
     uint16_t slot_lo, slot_hi, s;
-    uint16_t flag, cum_flag;
+    uint16_t flag;
     int p, i, a;
 
     /* -------------------------------------------------------------------- */
@@ -238,15 +238,12 @@ const char *collect_addseg
             set_attr |= FLAG_ERROVER;
     }
 
-    cum_flag = 0;
     for (a = addr_lo; a <= addr_hi; a++)
     {
         flag = rom_data[p][a].flag;
         flag &= ~clr_attr;
         flag |=  set_attr;
         rom_data[p][a].flag = flag;
-
-        cum_flag |= flag;
     }
 
     /* -------------------------------------------------------------------- */

@@ -12,6 +12,23 @@ endif()
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
+option(JZUTILS_ANALYZER "Run GCC -fanalyzer while building (slow)" OFF)
+option(JZUTILS_SANITIZE "Build with AddressSanitizer and UBSan (slow)" OFF)
+
+# CMake's Release default is -O3; releases are built with -O2
+string(REPLACE "-O3" "-O2" CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE}")
+string(REPLACE "-O3" "-O2" CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE}")
+
+add_compile_options(-Wall -Wextra -Wshadow -Wduplicated-cond -Wduplicated-branches -Wlogical-op)
+if(JZUTILS_ANALYZER)
+    add_compile_options($<$<COMPILE_LANGUAGE:C>:-fanalyzer>)
+endif()
+if(JZUTILS_SANITIZE)
+    set(SANITIZE_FLAGS -fsanitize=address,undefined -fno-sanitize-recover=all)
+    add_compile_options(${SANITIZE_FLAGS} -fno-omit-frame-pointer -g)
+    add_link_options(${SANITIZE_FLAGS})
+endif()
+
 add_compile_definitions(JZINTV_VERSION_MAJOR=0x01 JZINTV_VERSION_MINOR=0x00)
 include_directories(src)
 

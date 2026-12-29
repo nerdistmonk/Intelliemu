@@ -13,7 +13,8 @@ Intelliemu is a standalone Mattel Intellivision emulator for GNU/Linux (SDL3), b
 
 ## Resume here
 
-- Steps 1 (safety net), 2 (real bugs), 3 (warnings) and 4 (build) are done. `jzutils` builds separately and is not yet on the full warning set. Step 5 needs asking first.
+- Steps 1 (safety net), 2 (real bugs), 3 (warnings) and 4 (build) are done. Step 5 needs asking first.
+- `jzutils` (separate build): warning-free at `-O0`/`-O2` and under ASan/UBSan (`test.sh` plus `.int` games, leak check off). Still open: 92 `-fanalyzer` reports, not yet reproduced at runtime; leaks and fuzzing not yet checked.
 - Build switches: `INTELLIEMU_SANITIZE=ON`, `INTELLIEMU_ANALYZER=ON`. Release is `-O2`, Debug is `-O0`.
 - Ready to use binaries of GCC 16 Lite, GDB and Retro68 are available on the MonkDevKit repo, only pull down what you need for a given project.
 

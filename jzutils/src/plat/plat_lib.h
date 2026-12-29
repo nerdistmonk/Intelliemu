@@ -198,7 +198,7 @@ extern void *remove_const(const void *);
 /* ------------------------------------------------------------------------ */
 /*  CALLOC/REALLOC wrapper for type checking / C++ compatibility.           */
 /* ------------------------------------------------------------------------ */
-#define CALLOC(t,s)     ((t*)calloc(sizeof(t),(s)))
+#define CALLOC(t,s)     ((t*)calloc((s),sizeof(t)))
 #define REALLOC(p,t,s) \
     ((t*)realloc(remove_const((const void*)p),sizeof(t)*(s)))
 

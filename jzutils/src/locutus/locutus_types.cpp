@@ -50,7 +50,7 @@ LOCAL const char **string_vec_to_array( const t_string_vec& vec )
     if ( !vec.size() ) return nullptr;
 
     const char **array =
-        static_cast<const char**>(calloc( sizeof(char *), vec.size() + 1));
+        static_cast<const char**>(calloc( vec.size() + 1, sizeof(char *)));
 
     if ( !array )
         return nullptr;
@@ -71,7 +71,7 @@ LOCAL game_date_t *game_date_vec_to_array( const t_game_date_vec& vec )
     if ( !vec.size() ) return nullptr;
 
     game_date_t *array =
-        static_cast<game_date_t *>(calloc(sizeof(game_date_t), vec.size() + 1));
+        static_cast<game_date_t *>(calloc(vec.size() + 1, sizeof(game_date_t)));
 
     if ( !array )
         return nullptr;
@@ -434,7 +434,7 @@ void t_metadata::from_game_metadata( const game_metadata_t* game_metadata )
 game_metadata_t *t_metadata::to_game_metadata( ) const
 {
     game_metadata_t *game_metadata =
-        static_cast<game_metadata_t *>(calloc( sizeof(game_metadata_t), 1 ));
+        static_cast<game_metadata_t *>(calloc( 1, sizeof(game_metadata_t) ));
 
     if ( !game_metadata )
         return nullptr;

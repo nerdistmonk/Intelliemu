@@ -25,6 +25,8 @@ cmake --build build
 
 The binaries are written to `build/bin/`.
 
+Release builds (the default) use `-O2`. For testing, add `-DJZUTILS_SANITIZE=ON` (AddressSanitizer and UBSan) or `-DJZUTILS_ANALYZER=ON` (GCC `-fanalyzer`, C files only).
+
 ## Test
 
 ```sh
