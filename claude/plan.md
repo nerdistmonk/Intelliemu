@@ -14,7 +14,7 @@ Intelliemu is a standalone Mattel Intellivision emulator for GNU/Linux (SDL3), b
 ## Resume here
 
 - Steps 1 (safety net), 2 (real bugs), 3 (warnings) and 4 (build) are done. Step 5 needs asking first.
-- `jzutils` (separate build): warning-free at `-O0`/`-O2` and under ASan/UBSan (`test.sh` plus `.int` games, leak check off). Still open: 92 `-fanalyzer` reports, not yet reproduced at runtime; leaks and fuzzing not yet checked.
+- `jzutils` (separate build): warning-free at `-O0`/`-O2` and under ASan/UBSan (`test.sh` plus `.int` games, leak check off). A failed memory request now ends the tool with "out of memory" (`src/plat/oom.h`, force-included). Still open under `-fanalyzer`: 41 distinct reports (27 leaks, 14 others), others not yet reproduced; 18 of the leaks are only memory held at the out-of-memory exit.
 - Build switches: `INTELLIEMU_SANITIZE=ON`, `INTELLIEMU_ANALYZER=ON`. Release is `-O2`, Debug is `-O0`.
 - Ready to use binaries of GCC 16 Lite, GDB and Retro68 are available on the MonkDevKit repo, only pull down what you need for a given project.
 
@@ -58,7 +58,7 @@ Seen at runtime, not fixed (GUI test with a broken PipeWire setup: no working se
 
 - `as1600`: a self-calling macro that grew its line effectively never finished (the 400,000 loop limit in `strfifo.h` is reached far too slowly). Expanded lines are now limited to 16 KiB (`MAX_EXPANDED_LINE`); errors in 2.6 s, about 49 s under sanitizers.
 
-Still open: the remaining `-fanalyzer` reports are not reproduced. 1500 mutations per case found no crashes; `jzfuzz` still reports slow `as1600` cases under sanitizers (10 s cutoff), of which one was checked (2.6 s in release). The remaining `-fanalyzer` reports are not reproduced.
+Still open: the remaining `-fanalyzer` reports are not reproduced. 1500 mutations per case found no crashes; `jzfuzz` still reports slow `as1600` cases under sanitizers (10 s cutoff), of which one was checked (2.6 s in release).
 
 Still unconfirmed:
 

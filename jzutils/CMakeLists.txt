@@ -31,6 +31,8 @@ endif()
 
 add_compile_definitions(JZINTV_VERSION_MAJOR=0x01 JZINTV_VERSION_MINOR=0x00)
 include_directories(src)
+# Every file gets the out-of-memory checks
+add_compile_options("SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/src/plat/oom.h")
 
 # Support code shared by the ROM/image tools (icart, bincfg, metadata, LZO, CRC, file I/O).
 add_library(jz_common STATIC
