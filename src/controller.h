@@ -36,8 +36,6 @@ extern int keypadStates[];
 #define K_C 0x88  // * (asterisk/star)
 #define K_E 0x28  // # (hash/pound)
 
-void controllerInit(void);
-
 int getControllerState(int joypad[]);
 
 int getKeypadState(int player, int joypad[], int joypre[]);

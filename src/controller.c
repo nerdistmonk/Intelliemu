@@ -56,7 +56,9 @@ const double PI = 3.14159265358979323846;
 #define D_NNW 0x0C
 
 
-int controllerSwap;
+/* By default input 1 (Left gamepad port) drives 0x1FE, the slot games read as Player 1,
+   and input 0 (Right gamepad port) drives 0x1FF */
+int controllerSwap = 1;
 
 // 16-way DISC directions, clockwise from North
 int discDirections[16] ={ D_N, D_NNE, D_NE, D_ENE, D_E, D_ESE, D_SE, D_SSE, D_S, D_SSW, D_SW, D_WSW, D_W, D_WNW, D_NW, D_NNW };
@@ -66,13 +68,6 @@ int keypadDirections[8]={ K_2, K_3, K_6, K_9, K_8, K_7, K_4, K_1 };
 int keypadStates[12]={ K_1, K_2, K_3, K_4, K_5, K_6, K_7, K_8, K_9, K_C, K_0, K_E };
 
 int cursor[4] = { 0, 0, 0, 0 }; // mini keypad cursor (button row/column p0x,p0y p1x,p1y)
-
-void controllerInit()
-{
-	controllerSwap = 1;
-	// by default input 1 (Left gamepad port) drives 0x1FE, the slot games read as Player 1,
-	// and input 0 (Right gamepad port) drives 0x1FF
-}
 
 void setControllerInput(int player, int state)
 {

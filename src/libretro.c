@@ -22,7 +22,6 @@
 #include <string.h>
 #include <errno.h>
 #include "libretro.h"
-#include "libretro_core_options.h"
 #include <file/file_path.h>
 #include <retro_miscellaneous.h>
 #include <streams/file_stream.h>
@@ -127,7 +126,6 @@ void intelliemu_keypad_mask(unsigned port, uint32_t mask)
 struct retro_game_geometry Geometry;
 
 static bool libretro_supports_bitmasks = false;
-static bool libretro_supports_option_categories = false;
 
 int joypad0[20]; // joypad 0 state
 int joypad1[20]; // joypad 1 state
@@ -281,36 +279,11 @@ static void bankswitch_reset_request(void)
 	Environ(RETRO_ENVIRONMENT_SET_VARIABLE, &var);
 }
 
-static void check_variables(bool first_run)
-{
-	struct retro_variable var = {0};
-
-	if (first_run)
-	{
-		var.key   = "default_p1_controller";
-		var.value = NULL;
-
-		// by default input 1 (Left pad) drives 0x1FE, the controller games read as Player 1,
-		// and input 0 (Right pad) drives 0x1FF
-		controllerSwap = 1;
-
-		if (Environ(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
-		{
-			controllerSwap = (strcmp(var.value, "left") == 0) ? 1 : 0;
-		}
-
-	}
-}
-
 void retro_set_environment(retro_environment_t fn)
 {
     struct retro_vfs_interface_info vfs_iface_info;
 
 	Environ = fn;
-
-	// Set core options
-	libretro_supports_option_categories = false;
-	libretro_set_core_options(Environ, &libretro_supports_option_categories);
 
     vfs_iface_info.required_interface_version = FILESTREAM_REQUIRED_VFS_VERSION;
 	vfs_iface_info.iface = NULL;
@@ -416,7 +389,6 @@ void retro_init(void)
 
 	bool retro_load_game(const struct retro_game_info *info)
 	{
-		check_variables(true);
 		if (bankswitch_requested())
 		{
 			bool loaded = bankswitch_load(info->path);
@@ -448,13 +420,9 @@ void retro_run(void)
 	int c, i, j, k, l;
 	int showKeypad0;
 	int showKeypad1;
-	bool options_updated;
 	
 	showKeypad0 = false;
 	showKeypad1 = false;
-
-	if (Environ(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &options_updated) && options_updated)
-		check_variables(false);
 
 	update_input();
 
@@ -609,7 +577,6 @@ void retro_get_system_av_info(struct retro_system_av_info *info)
 void retro_deinit(void)
 {
 	libretro_supports_bitmasks = false;
-	libretro_supports_option_categories = false;
 	quit();
 }
 
