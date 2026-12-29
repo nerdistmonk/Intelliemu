@@ -316,7 +316,10 @@ static int bc_load_file(const char *bin_fn)
     {
         f_cfg = lzoe_fopen( cfg_fn, "r" );
         if ( !f_cfg )
+        {
+            free( cfg_fn );
             cfg_fn = NULL;
+        }
     }
 
     /* -------------------------------------------------------------------- */
@@ -585,6 +588,9 @@ try_crc:
 
     if ( md_short_name || db_short_name )
         puts( cfg_escape_str( md_short_name ? md_short_name : db_short_name ) );
+
+    free( remove_const( db_name ) );
+    free( remove_const( db_short_name ) );
 
     return 0;
 }

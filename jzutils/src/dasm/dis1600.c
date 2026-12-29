@@ -1861,6 +1861,7 @@ LOCAL int kill_bad_branches(void)
         {
             instr[addr].flags &= ~FLAG_BRTRG;
             free(instr[addr].target_of);
+            instr[addr].target_of = NULL;
             instr[addr].tg_of_cnt = 0;
             instr[addr].tg_of_max = 0;
         }

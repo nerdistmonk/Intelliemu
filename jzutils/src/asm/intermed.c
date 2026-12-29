@@ -210,11 +210,7 @@ again:
         goto again;
     }
 
-    char *const final = (char *)malloc(emit_len + 2);
-    strcpy(final, emit_buf);
-    final[emit_len] = 0;
-
-    irec->string = final;
+    irec->string = memoize_string(emit_buf);
 }
 
 /* ------------------------------------------------------------------------ */

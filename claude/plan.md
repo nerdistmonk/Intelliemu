@@ -14,7 +14,7 @@ Intelliemu is a standalone Mattel Intellivision emulator for GNU/Linux (SDL3), b
 ## Resume here
 
 - Steps 1 (safety net), 2 (real bugs), 3 (warnings) and 4 (build) are done. Step 5 needs asking first.
-- `jzutils` (separate build): warning-free at `-O0`/`-O2` and under ASan/UBSan (`test.sh` plus `.int` games, leak check off). A failed memory request now ends the tool with "out of memory" (`src/plat/oom.h`, force-included). Still open under `-fanalyzer`: 41 distinct reports (27 leaks, 14 others), others not yet reproduced; 18 of the leaks are only memory held at the out-of-memory exit.
+- `jzutils` (separate build): warning-free at `-O0`/`-O2` and under ASan/UBSan (`test.sh` plus `.int` games, leak check off). A failed memory request now ends the tool with "out of memory" (`src/plat/oom.h`, force-included). Still open under `-fanalyzer`: 41 distinct reports (27 leaks, 14 others). The 14 others were checked and are false alarms (lexer state table searched exhaustively, the rest by reading the code). Leak detector over 217 games: fixed `as1600` messages and `intvname` names/cfg path, plus a `dis1600` double free that segfaulted on Super Cobra. Still leaking: `dis1600` picture comments (`exec_interp.c`). The other analyzer leak reports were not reproduced. Not caused by this: `dis1600` output fails to reassemble for 201 of 217 games.
 - Build switches: `INTELLIEMU_SANITIZE=ON`, `INTELLIEMU_ANALYZER=ON`. Release is `-O2`, Debug is `-O0`.
 - Ready to use binaries of GCC 16 Lite, GDB and Retro68 are available on the MonkDevKit repo, only pull down what you need for a given project.
 
