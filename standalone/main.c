@@ -1408,7 +1408,7 @@ int main(int argc, char *argv[])
       .xbrz = -1,
    };
    int i;
-   int status;
+   int exit_status;
 
    for (i = 1; i < argc; i++)
    {
@@ -1473,9 +1473,9 @@ int main(int argc, char *argv[])
    }
 
    bios_find(opt.system_dir, &bios);
-   status = run(&opt);
+   exit_status = run(&opt);
    bios_free(&bios);
    settings_free(&settings);
    SDL_free(beside_core);
-   return status;
+   return exit_status;
 }

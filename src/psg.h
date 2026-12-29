@@ -74,8 +74,8 @@ void PSGUnserialize(const struct PSGserialized *);
 void PSGInit(void); 
 void PSGFrame(void); // Notify New Frame
 void PSGTick(int ticks); // ticks PSG some number of cpu cycles 
-void PSGNotify(int adr, int val); // updates PSG on register change (0x1F0-0x1FD)
-void PSG2Notify(int adr, int val); // updates ECS PSG2 on register change (0xF0-0xFD)
+void PSGNotify(int adr); // updates PSG on register change (0x1F0-0x1FD)
+void PSG2Notify(int adr); // updates ECS PSG2 on register change (0xF0-0xFD)
 
 
 #endif

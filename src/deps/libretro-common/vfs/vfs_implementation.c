@@ -346,6 +346,8 @@ static int64_t retro_vfs_fp_length64(FILE *fp)
 
 static int retro_vfs_fp_seek64(FILE *fp, int64_t offset, int whence)
 {
+   if (!fp)
+      return -1;
 #if defined(RETRO_VFS_HAVE_FSEEKI64)
    return _fseeki64(fp, offset, whence);
 #elif defined(RETRO_VFS_HAVE_FPOS64)
@@ -391,6 +393,8 @@ static int retro_vfs_fp_seek64(FILE *fp, int64_t offset, int whence)
 
 static int64_t retro_vfs_fp_tell64(FILE *fp)
 {
+   if (!fp)
+      return -1;
 #if defined(RETRO_VFS_HAVE_FSEEKI64)
    return _ftelli64(fp);
 #elif defined(RETRO_VFS_HAVE_FPOS64)

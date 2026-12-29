@@ -35,6 +35,6 @@ void CP1610Init(void); // Adds opcodes to lookup tables
 
 void CP1610Reset(void); // reset cpu
 
-int CP1610Tick(int debug); // execute a single instruction, return cycles used
+int CP1610Tick(void); // execute a single instruction, return cycles used
 
 #endif

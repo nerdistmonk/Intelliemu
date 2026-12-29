@@ -177,7 +177,7 @@ int exec(void) // Run one instruction
 {
     int ticks;
     
-    ticks = CP1610Tick(0); // Tick CP-1610 CPU, runs one instruction, returns used cycles
+    ticks = CP1610Tick(); // Tick CP-1610 CPU, runs one instruction, returns used cycles
 
 	if(ticks==0)    // Undefined instruction (>= 0x0400) or HLT
 	{

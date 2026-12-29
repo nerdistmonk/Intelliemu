@@ -762,6 +762,10 @@ bool path_is_absolute(const char *path)
  **/
 char *path_resolve_realpath(char *s, size_t len, bool resolve_symlinks)
 {
+   /* Unused unless built inside RetroArch */
+   (void)s;
+   (void)len;
+   (void)resolve_symlinks;
 #if !defined(RARCH_CONSOLE) && defined(RARCH_INTERNAL)
 #ifdef _WIN32
    char *ret         = NULL;
@@ -1471,6 +1475,7 @@ bool is_path_accessible_using_standard_io(const char *path)
 #ifdef __WINRT__
    return GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
 #else
+   (void)path;
    return true;
 #endif
 }

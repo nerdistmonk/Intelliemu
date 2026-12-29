@@ -163,7 +163,7 @@ int SubSetOC(int A, int B)
 	return result & 0xFFFF;
 }
 
-int CP1610Tick(int debug)
+int CP1610Tick(void)
 {
 	// execute one instruction //
 	int sdbd = Flag_DoubleByteData;
@@ -233,6 +233,7 @@ int CP1610Tick(int debug)
 
 int HLT(int v)
 {
+    (void)v;
     // Halt Instruction found! //
     printf("\n\n[ERROR] [FREEINTV] HALT!\n");
   
@@ -240,13 +241,14 @@ int HLT(int v)
     return 0;
 }
 
-int SDBD(int v) { Flag_DoubleByteData = 1; return 4; } // Set Double Byte Data
-int EIS(int v)  { Flag_InteruptEnable = 1; return 4; } // Enable Interrupt System
-int DIS(int v)  { Flag_InteruptEnable = 0; return 4; } // Disable Interrupt System
+int SDBD(int v) { (void)v; Flag_DoubleByteData = 1; return 4; } // Set Double Byte Data
+int EIS(int v)  { (void)v; Flag_InteruptEnable = 1; return 4; } // Enable Interrupt System
+int DIS(int v)  { (void)v; Flag_InteruptEnable = 0; return 4; } // Disable Interrupt System
 int Jump(int v)
 { 
 	// J, JE, JD, JSR, JSRE, JSRD, CALL
 	// 0000:0000:0000:0100  0000:00rr:aaaa:aaff  0000:00aa:aaaa:aaaa
+	(void)v;
 	int decle2 = readOperand();
 	int decle3 = readOperand() & 0x3FF;
 	int reg = (decle2>>8) & 0x03; // 0-R4, 1-R5, 2-R6, 3-don't store return address
@@ -262,9 +264,9 @@ int Jump(int v)
 	R[PC] = adr; // Jump
 	return 13;
 }
-int TCI(int v)  { return 4; } // Terminate Current Interrupt (not used)
-int CLRC(int v) { Flag_Carry = 0; return 4; } // Clear Carry
-int SETC(int v) { Flag_Carry = 1; return 4; } // Set Carry
+int TCI(int v)  { (void)v; return 4; } // Terminate Current Interrupt (not used)
+int CLRC(int v) { (void)v; Flag_Carry = 0; return 4; } // Clear Carry
+int SETC(int v) { (void)v; Flag_Carry = 1; return 4; } // Set Carry
 
 #define EXTRA_IF_R6(reg)  (reg == 6 ? 3 : 0)
 #define EXTRA_IF_R6R7(reg)  (reg >= 6 ? 1 : 0)
@@ -310,8 +312,8 @@ int GSWD(int v) // Get the Status Word szoc:0000:szoc:0000
 	R[reg] = (szoc<<12) | (szoc<<4);
 	return 6;
 }
-int NOP(int v) { return 6; } // No Operation
-int SIN(int v) { return 6; } // Software Interrupt (not used)
+int NOP(int v) { (void)v; return 6; } // No Operation
+int SIN(int v) { (void)v; return 6; } // Software Interrupt (not used)
 
 int RSWD(int v) // Return Status Word szoc:0000
 {

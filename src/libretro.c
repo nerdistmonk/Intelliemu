@@ -62,7 +62,7 @@ void retro_set_input_poll(retro_input_poll_t fn) { InputPoll = fn; }
 void retro_set_input_state(retro_input_state_t fn) { InputState = fn; }
 
 // Forward declarations
-void quit(int state);
+void quit(void);
 
 /* Keypad digits from the frontend, per player. The mask is ORed into every controller write,
    so keypad presses combine with the disc and buttons. */
@@ -151,7 +151,7 @@ unsigned int frameWidth = MaxWidth;
 unsigned int frameHeight = MaxHeight;
 unsigned int frameSize =  MaxWidth * MaxHeight; //78848
 
-void quit(int state)
+void quit(void)
 {
 	Reset();
 	MemoryInit();
@@ -160,6 +160,8 @@ void quit(int state)
 static void Keyboard(bool down, unsigned keycode,
       uint32_t character, uint16_t key_modifiers)
 {
+	(void)keycode;
+	(void)key_modifiers;
 	intelliemu_keypad_event(0, down, character);
 }
 
@@ -438,7 +440,7 @@ void retro_init(void)
 void retro_unload_game(void)
 {
 	bankswitch_unload();
-	quit(0);
+	quit();
 }
 
 void retro_run(void)
@@ -500,7 +502,7 @@ void retro_run(void)
 		else
 		{
 			showKeypad0 = false;
-			write_port(0, getControllerState(joypad0, 0));
+			write_port(0, getControllerState(joypad0));
 		}
 
 		// Player 2: L/R button shows keypad overlay
@@ -512,7 +514,7 @@ void retro_run(void)
 		else
 		{
 			showKeypad1 = false;
-			write_port(1, getControllerState(joypad1, 1));
+			write_port(1, getControllerState(joypad1));
 		}
 		// grab frame
 		Run();
@@ -608,7 +610,7 @@ void retro_deinit(void)
 {
 	libretro_supports_bitmasks = false;
 	libretro_supports_option_categories = false;
-	quit(0);
+	quit();
 }
 
 void retro_reset(void)
@@ -660,6 +662,8 @@ bool retro_serialize(void *data, size_t size)
 	struct serialized *all;
 
 	all = (struct serialized *) data;
+	if (size < sizeof(*all))
+		return false;
 	all->version = SERIALIZED_VERSION;
 	CP1610Serialize(&all->CP1610);
 	STICSerialize(&all->STIC);
@@ -696,6 +700,6 @@ bool retro_unserialize(const void *data, size_t size)
 /* Stubs */
 unsigned int retro_api_version(void) { return RETRO_API_VERSION; }
 void retro_cheat_reset(void) {  }
-void retro_cheat_set(unsigned index, bool enabled, const char *code) {  }
-bool retro_load_game_special(unsigned game_type, const struct retro_game_info *info, size_t num_info) { return false; }
-void retro_set_controller_port_device(unsigned port, unsigned device) {  }
+void retro_cheat_set(unsigned index, bool enabled, const char *code) { (void)index; (void)enabled; (void)code; }
+bool retro_load_game_special(unsigned game_type, const struct retro_game_info *info, size_t num_info) { (void)game_type; (void)info; (void)num_info; return false; }
+void retro_set_controller_port_device(unsigned port, unsigned device) { (void)port; (void)device; }

@@ -38,7 +38,7 @@ extern int keypadStates[];
 
 void controllerInit(void);
 
-int getControllerState(int joypad[], int player);
+int getControllerState(int joypad[]);
 
 int getKeypadState(int player, int joypad[], int joypre[]);
 

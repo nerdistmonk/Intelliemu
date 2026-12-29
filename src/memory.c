@@ -132,7 +132,7 @@ void writeMem(int adr, int val) // Write (should handle hooks/alias)
     if (ecs_enabled && adr >= 0xF0 && adr <= 0xFD) {
         // ECS PSG2 registers
         Memory[adr] = val & 0xFF;
-        PSG2Notify(adr, val);
+        PSG2Notify(adr);
         return;
     }
     if(adr>=0x100 && adr<=0x1FF)
@@ -142,7 +142,7 @@ void writeMem(int adr, int val) // Write (should handle hooks/alias)
         //PSG Registers
         if(adr>=0x01F0 && adr<=0x1FD)
         {
-            PSGNotify(adr, val);
+            PSGNotify(adr);
         }
         return;
     }

@@ -164,7 +164,7 @@ int psg_masks[16] = {
     0x3f, 0x3f, 0xff, 0xff,
 };
 
-static void psgNotify(struct PSGchip *p, int adr, int val)
+static void psgNotify(struct PSGchip *p, int adr)
 {
     Memory[adr] &= psg_masks[adr - p->base];
 	readRegisters(p);
@@ -190,14 +190,14 @@ static void psgNotify(struct PSGchip *p, int adr, int val)
 	}
 }
 
-void PSGNotify(int adr, int val) // PSG1 registers 0x1F0-0x1FD (called from writeMem)
+void PSGNotify(int adr) // PSG1 registers 0x1F0-0x1FD (called from writeMem)
 {
-	psgNotify(&psg[0], adr, val);
+	psgNotify(&psg[0], adr);
 }
 
-void PSG2Notify(int adr, int val) // ECS PSG2 registers 0xF0-0xFD (called from writeMem)
+void PSG2Notify(int adr) // ECS PSG2 registers 0xF0-0xFD (called from writeMem)
 {
-	psgNotify(&psg[1], adr, val);
+	psgNotify(&psg[1], adr);
 }
 
 // Advances one PSG chip by one clock and returns its unscaled channel sum

@@ -55,7 +55,6 @@ target_compile_options(freeintv_libretro PRIVATE
     -Wcast-align -Waggregate-return -Wshadow -Wstrict-prototypes
     -Wformat -Wformat-security -Wwrite-strings -Wdisabled-optimization
     -fstrict-aliasing
-    $<$<CONFIG:Debug>:-Wno-unused>
     $<$<CONFIG:Release>:-O2>
 )
 

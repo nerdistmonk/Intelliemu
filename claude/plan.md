@@ -13,7 +13,7 @@ Intelliemu is a standalone Mattel Intellivision emulator for GNU/Linux (SDL3), b
 
 ## Resume here
 
-- Step 1 (safety net) and step 2 (real bugs) are done. Step 3 (warnings) is next.
+- Step 1 (safety net) and step 2 (real bugs) are done. Step 3 (warnings) is done except the 22 `-fanalyzer` findings in the libretro option tables (see Open Items).
 - Ready to use binaries of GCC 16 Lite, GDB and Retro68 are available on the MonkDevKit repo, only pull down what you need for a given project.
 
 ## Milestones
@@ -31,7 +31,7 @@ Intelliemu is a standalone Mattel Intellivision emulator for GNU/Linux (SDL3), b
 - Baseline at commit 2ea1565: 236 cartridges, no crashes, identical results on repeat and between `-O0` and `-O2`. Only `bankworld.rom` shows a frozen picture (expected: it needs `bin/cfg`).
 - Set `REPLAY_STATE=1` to also save and reload the state every 7 frames; compare it only with another `REPLAY_STATE=1` run.
 - Replay does not cover the SDL program itself (menus, remapping, window handling) or the ECS keyboard.
-- Warning baseline before any changes (GCC 16.2.0): 105 at `-O0`, 134 at `-O2` (100 are in `stb_image.h`), 128 with `-fanalyzer`.
+- Warning baseline before any changes (GCC 16.2.0): 105 at `-O0`, 134 at `-O2` (100 are in `stb_image.h`), 128 with `-fanalyzer`. Now: 0, 0, 22.
 
 ## Open Items (Bugs/Decisions go here)
 
@@ -45,7 +45,7 @@ Checked, not a bug: save states omit the bankswitch page/bank registers, but eac
 
 Still unconfirmed:
 
-- `-fanalyzer` findings in `libretro_core_options.h`, `file_stream.c`, `vfs_implementation.c`.
+- `-fanalyzer`: 22 findings in `libretro_core_options.h`. The standalone ignores these option tables; decide whether to remove them or fix them. ASan ran that code across the library without error.
 - PSG countdown `CountE` can overflow after hours of play if a game never starts an envelope.
 
 ## How to work on it

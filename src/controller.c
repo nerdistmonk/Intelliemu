@@ -83,7 +83,7 @@ void setControllerInput(int player, int state)
 	// For K_9 (0x24): written value = (0x24 ^ 0xFF) & 0xFF = 0xDB
 }
 
-int getControllerState(int joypad[], int player)
+int getControllerState(int joypad[])
 {
 	// converts joypad input for use by system  
 	int Lx = 0; // left analog X
