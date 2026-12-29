@@ -20,9 +20,9 @@ Intelliemu is a standalone Mattel Intellivision emulator for GNU/Linux (SDL3), b
 
 1. Safety net: replay every game headless with scripted input and record picture and sound fingerprints. Later changes must match.
 2. Real bugs: ASan/UBSan across the game library, then fuzz ROM, cfg, settings and save-state loading.
-3. Warnings: update `stb_image.h` (2.30 to 2.34 upstream), then fix the rest, reproducing suspected bugs first.
+3. Warnings: fix what is left, reproducing suspected bugs first.
 4. Build: consistent `-O0`/`-O2` and the full warning set in CMake.
-5. Later, ask first: remove libretro extras the standalone never uses (Android touchscreen code, possibly RetroArch option tables).
+5. Later, ask first: remove other libretro extras the standalone never uses (possibly the RetroArch option tables). The overlay screen and `stb_image.h` are already gone.
 
 ## Testing
 
@@ -41,10 +41,11 @@ Step 2 results: 236 cartridges clean under ASan/UBSan. Fuzzing and code review f
 - `cart.c` (`readWord`): read one entry past a full 128 KiB image. Now there is a spare zero entry.
 - Save states: fields used as positions or lengths are now checked; a bad file is rejected before anything is restored (`*StateValid` in `stic.c`, `psg.c`, `ivoice.c`). A new field of that kind needs a check too.
 
+Checked, not a bug: save states omit the bankswitch page/bank registers, but each register write is copied into `Memory[]` at once, which is saved. Save then resume in a fresh core matched on 8 bankswitch carts. This stops being true if anything re-reads those registers after a load.
+
 Still unconfirmed:
 
 - `-fanalyzer` findings in `libretro_core_options.h`, `file_stream.c`, `vfs_implementation.c`.
-- Save states do not hold the bankswitch loader's page/bank registers, so loading one may break bankswitched games.
 - PSG countdown `CountE` can overflow after hours of play if a game never starts an envelope.
 
 ## How to work on it

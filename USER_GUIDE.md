@@ -162,7 +162,6 @@ The emulator rewrites `config.ini` whenever it saves a setting, so hand-added ke
 
 ## Known Limitations
 
-- **Keypad overlays are not available.** The core's overlay needs its core option and mouse or touch input. The standalone emulator does not yet provide core options or mouse input.
 - **The left stick is not bindable.** It drives the disc.
 - **The right stick drives the keypad directions** (Tron Deadly Discs). It is not bindable. Its click and both triggers can be bound as gamepad inputs.
 - **Keypad input from a stick is not supported.** Only the right stick reaches the keypad directions.

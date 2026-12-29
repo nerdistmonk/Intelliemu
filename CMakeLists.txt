@@ -24,7 +24,6 @@ add_library(freeintv_libretro SHARED
     src/ivoice.c
     src/psg.c
     src/stic.c
-    src/stb_image_impl.c
     ${LIBRETRO_COMMON_DIR}/file/file_path.c
     ${LIBRETRO_COMMON_DIR}/file/file_path_io.c
     ${LIBRETRO_COMMON_DIR}/compat/compat_posix_string.c
