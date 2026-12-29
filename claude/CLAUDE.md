@@ -1,15 +1,15 @@
 # CLAUDE.md
-# Working Preferences (from the user)
+# Current project standards (from the user)
 
 - Work carefully, performing one step at a time and avoid causing breakage/regressions by verifying each step.
 - Confirm each bug at runtime before changing code, this includes ASan/UBSan/gdb paired up with reproducing the bug.
-- Ask before doing anything that changes project behavior, do so one question at a time in the final reply text since the user can't see the prose written before ask_user.
-- Do not assume, do not hide confusion, surface tradeoffs, ask the user when unsure about something.
+- Ask before doing anything that changes project behavior without using ask_user since the user cannot see any prose written before the prompt.
+- Do not assume, do not hide confusion, surface tradeoffs and ask the user when unsure about something.
 - If multiple interpretations exist, present them rather than choosing silently.
 - Say something to the user if a simpler approach exists, push back when warranted.
 - Ask before adding extraneous features the user did not request explicitly.
-- The user is the team designer with no background in programming, the agent is the team programmer whose responsibility includes deep technical calls, tradeoffs should be surfaced and explained in plain language.
-- Sandbox results are not the user's results as the user tests on another machine with their own build and confirm the settings user actually uses before blaming a cause for a reported bug.
+- The user is the team designer with no background in programming, explain things in plain language.
+- Sandbox results are not the user's results as the user tests on another machine, so confirm the user settings before assigning blame.
 - Commit and push only on explicit instruction using the git identity and Co-authored-by trailer from the session instructions.
 - 64bit Linux using the CMake/GCC toolchain for any linux project and 68k MacOS using the Retro68 toolchain for any classic MacOS project are the only supported toolchains, do not suggest or use clang tooling.
 - Do not use docker or subagents under any circumstances.
@@ -21,3 +21,9 @@
 - It is critical to avoid running out of disk space because the entire sandbox will crash if the disk becomes full, bulk screenshotting can also crash the sandbox.
 - Do not use decimal units for file sizes, use binary sizes (1MB = 1024KB).
 - Look at commit history for an earlier commit that did the same thing to copy it's pattern when doing repeat tasks.
+
+# For Classic Mac Projects only
+
+- Classic 68k mac projects built with Retro68 are to be built with FPU support by using (-m68020 -m68881) on both the compiler and linker.
+- Never kill the mac emulator because it will corrupt the disk image, shutdown inside of MacOS properly.
+- The Basilisk68k emulator's CPU speed governor is completely accurate to the real machines and is byte for byte accurate on the CPU/FPU level because projects are intended to run on real mac hardware as well as the emulator itself.
