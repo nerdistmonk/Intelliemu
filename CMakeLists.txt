@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.16)
 project(freeintv C)
 
 option(INTELLIEMU_STANDALONE "Build the SDL3 standalone frontend" ON)
+option(INTELLIEMU_TESTS "Build the headless replay test runner" OFF)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
@@ -76,6 +77,16 @@ target_link_options(freeintv_libretro PRIVATE
     -Wl,--no-undefined
 )
 target_link_libraries(freeintv_libretro PRIVATE m)
+
+if(INTELLIEMU_TESTS)
+    add_executable(replay tests/replay.c)
+    target_include_directories(replay PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${LIBRETRO_COMMON_DIR}/include
+    )
+    target_compile_options(replay PRIVATE -Wall -Wextra -Wshadow -Wduplicated-cond -Wduplicated-branches -Wlogical-op)
+    target_link_libraries(replay PRIVATE ${CMAKE_DL_LIBS})
+endif()
 
 if(INTELLIEMU_STANDALONE)
     find_package(SDL3 3.2.0 CONFIG REQUIRED)
