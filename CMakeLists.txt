@@ -9,6 +9,22 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
+option(INTELLIEMU_ANALYZER "Run GCC -fanalyzer while building (slow)" OFF)
+option(INTELLIEMU_SANITIZE "Build with AddressSanitizer and UBSan (slow)" OFF)
+
+# CMake's Release default is -O3; releases are built with -O2
+string(REPLACE "-O3" "-O2" CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE}")
+
+add_compile_options(-Wall -Wextra -Wshadow -Wduplicated-cond -Wduplicated-branches -Wlogical-op)
+if(INTELLIEMU_ANALYZER)
+    add_compile_options(-fanalyzer)
+endif()
+if(INTELLIEMU_SANITIZE)
+    set(SANITIZE_FLAGS -fsanitize=address,undefined -fno-sanitize-recover=all)
+    add_compile_options(${SANITIZE_FLAGS} -fno-omit-frame-pointer -g)
+    add_link_options(${SANITIZE_FLAGS})
+endif()
+
 set(LIBRETRO_COMMON_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/deps/libretro-common)
 
 add_library(freeintv_libretro SHARED
@@ -51,11 +67,9 @@ target_include_directories(freeintv_libretro PRIVATE
 target_compile_definitions(freeintv_libretro PRIVATE __LIBRETRO__)
 
 target_compile_options(freeintv_libretro PRIVATE
-    -Wno-sign-compare -Wunused -Wpointer-arith -Wbad-function-cast
-    -Wcast-align -Waggregate-return -Wshadow -Wstrict-prototypes
-    -Wformat -Wformat-security -Wwrite-strings -Wdisabled-optimization
-    -fstrict-aliasing
-    $<$<CONFIG:Release>:-O2>
+    -Wpointer-arith -Wbad-function-cast -Wcast-align -Waggregate-return
+    -Wstrict-prototypes -Wformat-security -Wwrite-strings
+    -Wdisabled-optimization -fstrict-aliasing
 )
 
 execute_process(
@@ -82,7 +96,6 @@ if(INTELLIEMU_TESTS)
         ${CMAKE_CURRENT_SOURCE_DIR}/src
         ${LIBRETRO_COMMON_DIR}/include
     )
-    target_compile_options(replay PRIVATE -Wall -Wextra -Wshadow -Wduplicated-cond -Wduplicated-branches -Wlogical-op)
     target_link_libraries(replay PRIVATE ${CMAKE_DL_LIBS})
 endif()
 
@@ -114,7 +127,6 @@ if(INTELLIEMU_STANDALONE)
         ${LIBRETRO_COMMON_DIR}/include
     )
 
-    target_compile_options(intelliemu PRIVATE -Wall -Wextra)
     target_link_libraries(intelliemu PRIVATE SDL3::SDL3)
     target_compile_definitions(intelliemu PRIVATE
         "DEFAULT_CORE=\"$<TARGET_FILE:freeintv_libretro>\""

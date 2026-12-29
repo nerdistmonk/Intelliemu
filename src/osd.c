@@ -285,7 +285,7 @@ void OSD_drawLetter(int x, int y, int c)
 	{
 		for(j=0; j<8; j++)
 		{
-			if((offset+j)<DisplaySize)
+			if((unsigned int)(offset+j)<DisplaySize)
 			{
 				DisplayColor[0] = Frame[offset+j];
 				Frame[offset+j] = DisplayColor[((letters[c]>>(7-j))&0x01)];

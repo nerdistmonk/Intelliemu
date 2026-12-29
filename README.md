@@ -37,6 +37,8 @@ Output goes to `release/`:
 - `intelliemu.so`: the core, which `intelliemu` loads at runtime (Not intended to be used with Retroarch, and will likely not work if you try)
 - `gamecontrollerdb.txt`: SDL gamepad mappings, copied from `Assets/` at build time and read beside `intelliemu`
 
+Release builds use `-O2`, and `-DCMAKE_BUILD_TYPE=Debug` uses `-O0`. For testing, add `-DINTELLIEMU_SANITIZE=ON` (AddressSanitizer and UBSan) or `-DINTELLIEMU_ANALYZER=ON` (GCC `-fanalyzer`).
+
 To build only the core without SDL3, configure with `-DINTELLIEMU_STANDALONE=OFF`. If CMake cannot find SDL3, add `-DCMAKE_PREFIX_PATH=<prefix>` to the configure step.
 
 ## Quick Start

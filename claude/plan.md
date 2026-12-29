@@ -13,7 +13,8 @@ Intelliemu is a standalone Mattel Intellivision emulator for GNU/Linux (SDL3), b
 
 ## Resume here
 
-- Step 1 (safety net), step 2 (real bugs) and step 3 (warnings) are done. Step 4 (build) is next.
+- Steps 1 (safety net), 2 (real bugs), 3 (warnings) and 4 (build) are done. `jzutils` builds separately and is not yet on the full warning set. Step 5 needs asking first.
+- Build switches: `INTELLIEMU_SANITIZE=ON`, `INTELLIEMU_ANALYZER=ON`. Release is `-O2`, Debug is `-O0`.
 - Ready to use binaries of GCC 16 Lite, GDB and Retro68 are available on the MonkDevKit repo, only pull down what you need for a given project.
 
 ## Milestones
@@ -42,6 +43,10 @@ Step 2 results: 236 cartridges clean under ASan/UBSan. Fuzzing and code review f
 - Save states: fields used as positions or lengths are now checked; a bad file is rejected before anything is restored (`*StateValid` in `stic.c`, `psg.c`, `ivoice.c`). A new field of that kind needs a check too.
 
 Checked, not a bug: save states omit the bankswitch page/bank registers, but each register write is copied into `Memory[]` at once, which is saved. Save then resume in a fresh core matched on 8 bankswitch carts. This stops being true if anything re-reads those registers after a load.
+
+Seen at runtime, not fixed (GUI test with a broken PipeWire setup: no working session manager or output):
+
+- Opening a ROM blocks in `SDL_OpenAudioDevice` (`audio_open`, under `open_rom`), so the window stays blank and ignores `SIGTERM`; only `kill -9` ends it. Not expected on a healthy desktop.
 
 Still unconfirmed:
 
