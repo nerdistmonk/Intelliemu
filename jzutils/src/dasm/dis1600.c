@@ -124,7 +124,7 @@ ins_prt_t *const instr_printer[] =
     prt_dcl, prt_bid,    prt_str,
 
 /*  "SKIP"                                                          */
-    prt_imp
+    prt_skp
 };
 
 
@@ -2615,10 +2615,43 @@ again:
 /* ======================================================================== */
 /*  WRITE_DISASM -- this is a mess, but it's Good Enough For Now(TM).       */
 /* ======================================================================== */
+/* Addresses whose symbol name appears as an instruction operand. */
+static uint8_t name_used[0x10000];
+
+/* ======================================================================== */
+/*  WRITE_EQUATES -- Define operand names that never appear as a label.      */
+/* ======================================================================== */
+LOCAL void write_equates(FILE *f)
+{
+    static uint8_t has_label[0x10000];
+    uint32_t addr;
+
+    /* Walk the image the way write_disasm does, so that a label hidden in   */
+    /* the middle of a multi-word item is not counted.                       */
+    for (addr = 0; addr <= 0xFFFF; )
+    {
+        if (IS_EMPTY(addr))
+        {
+            addr++;
+            continue;
+        }
+        if (instr[addr].label)
+            has_label[addr] = 1;
+        addr += instr[addr].len ? instr[addr].len : 1;
+    }
+
+    for (addr = 0; addr <= 0xFFFF; addr++)
+        if (name_used[addr] && !has_label[addr])
+            fprintf(f, "%-23s EQU     $%.4X\n",
+                    symtab_getsym(symtab, addr << 3, 0, 0), addr);
+}
+
 LOCAL void write_disasm(FILE *f)
 {
     uint32_t next_addr, addr = 0, skip = 0, last_was_invop = 0;
     int i;
+
+    write_equates(f);
 
     addr = 0;
     while (addr <= 0xFFFF)
@@ -2743,6 +2776,26 @@ LOCAL void write_crossref(FILE *f)
 /* ======================================================================== */
 static char prt_buf[512], prt_buf2[256];
 
+/* Name for an address operand; remembers it for write_equates. */
+static const char *operand_name(uint32_t addr)
+{
+    if (addr <= 0xFFFF)
+        name_used[addr] = 1;
+
+    return symtab_getsym(symtab, addr << 3, 'X', 0);
+}
+
+/* ------------------------------------------------------------------------ */
+/*  PRT_SKP -- SKIP is not an as1600 mnemonic, so emit the raw opcode word. */
+/* ------------------------------------------------------------------------ */
+char *prt_skp(uint32_t addr)
+{
+    snprintf(prt_buf, sizeof(prt_buf), "DECLE   $%.4X", GET_WORD(addr));
+    instr[addr].cmt = "SKIP";
+
+    return strdup(prt_buf);
+}
+
 /* ------------------------------------------------------------------------ */
 /*  PRT_ERR -- print out an internal error.                                 */
 /* ------------------------------------------------------------------------ */
@@ -2768,7 +2821,7 @@ char *prt_jsr(uint32_t addr)     /* JSR reg, label       */
     snprintf(prt_buf, sizeof(prt_buf), "%-7s R%d,     %s",
             mnemonic[instr[addr].mnemonic],
             instr[addr].op1.op,
-            symtab_getsym(symtab, instr[addr].op2.op<<3, 'X', 0));
+            operand_name(instr[addr].op2.op));
 
     return strdup(prt_buf);
 }
@@ -2792,7 +2845,7 @@ char *prt_cbr(uint32_t addr)     /* BRANCH label         */
 {
     snprintf(prt_buf, sizeof(prt_buf), "%-7s %s",
             mnemonic[instr[addr].mnemonic],
-            symtab_getsym(symtab, instr[addr].op1.op<<3, 'X', 0));
+            operand_name(instr[addr].op1.op));
 
     return strdup(prt_buf);
 }
@@ -2805,7 +2858,7 @@ char *prt_bxt(uint32_t addr)     /* BEXT cond, label     */
     snprintf(prt_buf, sizeof(prt_buf), "%-7s $%.1X,     %s",
             mnemonic[instr[addr].mnemonic],
             instr[addr].op1.op,
-            symtab_getsym(symtab, instr[addr].op2.op<<3, 'X', 0));
+            operand_name(instr[addr].op2.op));
 
     return strdup(prt_buf);
 }
@@ -2816,7 +2869,7 @@ char *prt_bxt(uint32_t addr)     /* BEXT cond, label     */
 char *prt_dir(uint32_t addr)     /* OP label, reg        */
 {
     snprintf(prt_buf2, sizeof(prt_buf2), "%s,",
-            symtab_getsym(symtab, instr[addr].op1.op<<3, 'X', 0));
+            operand_name(instr[addr].op1.op));
 
     snprintf(prt_buf, sizeof(prt_buf), "%-7s %-8sR%d",
             mnemonic[instr[addr].mnemonic],
@@ -2834,7 +2887,7 @@ char *prt_imm(uint32_t addr)     /* OP #imm, reg         */
     if (instr[addr].op1.flags & OPF_ADDR)
     {
         snprintf(prt_buf2, sizeof(prt_buf2), "#%s,",
-                symtab_getsym(symtab, instr[addr].op1.op<<3, 'X', 0));
+                operand_name(instr[addr].op1.op));
     } else
     {
         snprintf(prt_buf2, sizeof(prt_buf2), "#$%.4X,", instr[addr].op1.op);

@@ -148,6 +148,7 @@ extern char *prt_dcl(uint32_t);
 extern char *prt_bid(uint32_t);
 extern char *prt_rot(uint32_t);
 extern char *prt_str(uint32_t);
+extern char *prt_skp(uint32_t);
 
 extern ins_prt_t *const instr_printer[];
 

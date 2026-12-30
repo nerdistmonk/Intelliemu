@@ -73,6 +73,32 @@ else
     bad "rom2bin round trip keeps code bytes"
 fi
 
+# dis1600 output must assemble back to the same bytes: an EXEC call and a RAM
+# address need definitions, and SKIP has no as1600 mnemonic.
+cat > "$tmp/d.asm" <<'EOF'
+        ORG $5000
+        BIDECLE 0, 0, start, 0, 0, title        ; minimal cartridge header
+        DECLE 0, 0, 0, 0, 0, 0, 0, 0
+title:  DECLE 80, 65, 0
+start:  MVI  $0300, R0
+        JSR  R5, $1741
+        DECLE $0208
+        INCR R0
+        JR   R5
+EOF
+mkdir "$tmp/dis"
+cd "$tmp/dis" || exit 2
+# The reassembled file is padded, so compare only the original's length.
+if "$bin/as1600" -o d.bin "$tmp/d.asm" >/dev/null 2>&1 &&
+   "$bin/dis1600" d.bin out.asm >/dev/null 2>&1 &&
+   grep -q 'X_FILL_MEM  *EQU' out.asm && grep -q 'SKIP$' out.asm &&
+   "$bin/as1600" -o again.bin out.asm >/dev/null 2>&1 &&
+   cmp -s -n "$(wc -c < d.bin)" d.bin again.bin; then
+    ok "dis1600 output reassembles"
+else
+    bad "dis1600 output reassembles"
+fi
+
 echo
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]
