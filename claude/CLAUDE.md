@@ -11,7 +11,7 @@
 - The user is the team designer with no background in programming, explain things in plain language.
 - Sandbox results are not the user's results as the user tests on another machine, so confirm the user settings before assigning blame.
 - Commit and push only on explicit instruction using the git identity and Co-authored-by trailer from the session instructions.
-- Toolchains: 64bit Linux using the CMake/GCC toolchain for linux projects and 68k MacOS using the Retro68 toolchain for any 68k MacOS projects, usage of clang tooling is not permitted.
+- Toolchains: 64bit Linux using the CMake/GCC toolchain for linux projects, usage of clang tooling is not permitted.
 - Do not use docker or subagents under any circumstances.
 - GUI testing is typically required during development so wayland/xwayland (sway) should be available, pipewire's wireplumber needs tweaked due to a logind requirement.
 - Ensure background tasks are closed cleanly after serving their purpose rather than being left in a hung state to ensure sandbox stability.
@@ -21,9 +21,3 @@
 - It is critical to avoid running out of disk space because the entire sandbox will crash if the disk becomes full, bulk screenshotting can also crash the sandbox.
 - Do not use decimal units for file sizes, use binary sizes (1MB = 1024KB).
 - Look at commit history for an earlier commit that did the same thing to copy it's pattern when doing repeat tasks.
-
-# For Classic Mac Projects only
-
-- Classic 68k mac projects built with Retro68 are to be built with FPU support by using (-m68020 -m68881) on both the compiler and linker.
-- Never kill the mac emulator because it will corrupt the disk image, shutdown inside of MacOS properly.
-- 68k MacOS projects are intended to run on real mac hardware and Basilisk68k is our highly accurate representation of real hardware.
